@@ -1,0 +1,42 @@
+{
+  "hamburger": {
+    "portion_g": 220,
+    "kcal_100g": 250,
+    "ref_ratio": 0.5,
+    "health": "Sağlıksız",
+    "advice": "Doymuş yağı ve kalorisi yüksek; haftada bir ile sınırla, yanına patates yerine salata seç.",
+    "alternative": "Tam buğday ekmekli ızgara tavuk dürüm (~350 kcal)"
+  },
+  "pizza": {
+    "portion_g": 450,
+    "kcal_100g": 266,
+    "ref_ratio": 0.6,
+    "health": "Sağlıksız",
+    "advice": "Kalorisi ve tuzu yüksek; 1–2 dilimle yetin, yanına salata ekle.",
+    "alternative": "Tam buğday lavaşla sebzeli ev pizzası, 2 dilim (~400 kcal)"
+  },
+  "makarna": {
+    "portion_g": 300,
+    "kcal_100g": 150,
+    "ref_ratio": 0.5,
+    "health": "Dikkatli",
+    "advice": "Karbonhidratı yüksek; porsiyonu küçük tut, akşam yerine öğle yemeğinde tercih et.",
+    "alternative": "Sebzeli tam buğday makarna (~350 kcal)"
+  },
+  "mercimek": {
+    "portion_g": 300,
+    "kcal_100g": 60,
+    "ref_ratio": 0.8,
+    "health": "Sağlıklı",
+    "advice": "Lif ve bitkisel protein kaynağı; doyurucu ve hafif bir öğün.",
+    "alternative": "Zaten sağlıklı bir seçim"
+  },
+  "salata": {
+    "portion_g": 250,
+    "kcal_100g": 70,
+    "ref_ratio": 0.5,
+    "health": "Sağlıklı",
+    "advice": "Düşük kalorili ve lifli; sosu az kullanırsan ideal bir öğün.",
+    "alternative": "Zaten sağlıklı bir seçim"
+  }
+}
