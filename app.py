@@ -10,7 +10,6 @@ Sekmeler
 2. Görüntü İşleme Laboratuvarı: CLAHE, filtreler, kenar bulma, segmentasyon (canlı parametrelerle)
 3. Modelin Gözünden           : MobileNetV2 ara katmanları ve SVM'nin kullandığı klasik özellikler
 4. Model Performansı          : test seti sonuçları
-5. Hakkında
 
 Çalıştırmak için (proje klasöründe):
     python app.py
@@ -348,7 +347,10 @@ EMPTY_RESULT = """
 
 
 def ring(p, unsure=False):
-    a, b = ("#F59E0B", "#FBBF24") if unsure else ("#10B981", "#22D3EE")
+    if unsure:
+        return ("<div class='ring' style='background: conic-gradient(#F59E0B, #FBBF24);'>"
+                "<div class='ring-inner'>?</div></div>")
+    a, b = "#10B981", "#22D3EE"
     return (f"<div class='ring' style='background: conic-gradient(from 0deg, {a}, {b} {p * 3.6:.0f}deg, "
             f"var(--ring-track) {p * 3.6:.0f}deg);'><div class='ring-inner'>%{p:.0f}</div></div>")
 
@@ -446,10 +448,7 @@ def analyze(image, history):
     if unsure:
         warn = ("<div class='alert warn'>🤔 <b>Bu fotoğrafta tanıdığım bir yemek bulamadım.</b> "
                 "Tanıdığım yemekler: hamburger, pizza, makarna, mercimek çorbası ve salata. "
-                "Tabağın tamamının göründüğü, iyi ışıkta çekilmiş bir yemek fotoğrafı deneyin."
-                f"<br><span style='opacity:.75'>En yakın tahminler: {pretty(CLASSES[order[0]])} "
-                f"%{probs[order[0]] * 100:.0f} · {pretty(CLASSES[order[1]])} "
-                f"%{probs[order[1]] * 100:.0f}</span></div>")
+                "Tabağın tamamının göründüğü, iyi ışıkta çekilmiş bir yemek fotoğrafı deneyin.</div>")
     agree = ("<span class='pill ok'>✔ İki model aynı fikirde</span>" if cls == svm_cls
              else "<span class='pill warn'>⚠ Modeller farklı tahmin etti</span>")
     css, dot = HEALTH_STYLE[NUTRITION[cls]["health"]]
@@ -491,6 +490,9 @@ def analyze(image, history):
     if not history or history[0][0] != b64:
         history = ([(b64, "🤔 Tanınamadı" if unsure else pretty(cls), "?" if unsure else f"{kcal:.0f} kcal")]
                    + history)[:10]
+    if unsure:
+        return (result, nut, None, None, "", quality_html(checks, tips), speech, history,
+                history_gallery(history))
     return (result, nut, overlay, (base_img, cam), prob_bars(probs, "Sınıf olasılıkları · MobileNetV2"),
             quality_html(checks, tips), speech, history, history_gallery(history))
 
@@ -913,43 +915,6 @@ def hero_html():
     </div>"""
 
 
-ABOUT = """
-## Proje hakkında
-
-Bu uygulama, **Görüntü İşleme** dersi kapsamında geliştirilen yemek analizi projesinin arayüzüdür.
-Bir yemek fotoğrafını 5 türden birine ayırır (**hamburger, pizza, makarna, mercimek çorbası, salata**),
-tabağı referans alarak porsiyonu ölçer, kaloriyi tahmin eder ve sağlık önerisi verir.
-
-### Veri seti
-- Pexels, Unsplash ve Google'dan toplanan, her yemekten yaklaşık 40 görsel (toplam 196)
-- dHash ile kopya ayıklama, en uzun kenarı 512 piksele küçültme
-- Katmanlı bölme: %70 eğitim, %15 doğrulama, %15 test
-
-### Yöntemler
-| Aşama | Kullanılan teknikler |
-|---|---|
-| Ön işleme | Renk uzayları (HSV, LAB), histogram eşitleme, CLAHE |
-| Filtreleme | Gauss, medyan, bilateral, keskinleştirme (PSNR ile karşılaştırma) |
-| Kenar bulma | Sobel, Canny |
-| Tabak tespiti | Hough çember dönüşümü ve çember doğrulama |
-| Yemek segmentasyonu | Doygunluk + Otsu ile başlatılan GrabCut, morfolojik açma/kapama, kontur doldurma |
-| Kalori tahmini | Porsiyon oranı → gram → kalori; günlük ihtiyaç ve yürüyüş karşılığı |
-| Klasik sınıflandırma | HSV renk histogramı + HOG + LBP, RBF çekirdekli SVM |
-| Derin öğrenme | MobileNetV2 ile transfer öğrenme ve ince ayar, veri çoğaltma |
-| Açıklanabilirlik | Grad-CAM, ara katman özellik haritaları |
-| Kalite kontrolü | Laplacian varyansı (netlik), ortalama parlaklık, kontrast |
-
-### Sınırlılıklar
-- Kalori değerleri **yaklaşıktır** ve tıbbi tavsiye yerine geçmez.
-- Hough dönüşümü yalnızca tam çemberleri bulur; eğik çekilmiş fotoğraflarda tabak elips göründüğü için
-  bulunamaz ve standart porsiyon kullanılır.
-- Model yalnızca bu 5 yemeği tanır; başka bir yemek verildiğinde "emin değilim" uyarısı her zaman çıkmayabilir.
-- Yemeğe bitişik küçük nesneler (sos kâsesi, ekmek) maskeye karışabilir.
-
-### Kullanılan teknolojiler
-Python · OpenCV · scikit-image · scikit-learn · TensorFlow / Keras · Gradio
-"""
-
 THEME = gr.themes.Soft(
     primary_hue="emerald", secondary_hue="teal", neutral_hue="slate", radius_size="lg", text_size="md",
     font=[gr.themes.GoogleFont("Inter"), "Segoe UI", "system-ui", "sans-serif"],
@@ -1091,9 +1056,6 @@ def build_demo():
                 else:
                     gr.Markdown("`split.csv` bulunamadı. Önce notebook'u çalıştırın.")
 
-            # ================= 5. hakkında
-            with gr.Tab("ℹ️ Hakkında"):
-                gr.Markdown(ABOUT)
 
     return demo
 
