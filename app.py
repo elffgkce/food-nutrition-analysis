@@ -433,8 +433,9 @@ def analyze(image, history):
     c_idx = int(order[0])
     conf = float(probs[c_idx]) * 100
     margin = float(probs[order[0]] - probs[order[1]])
-    unsure = probs[c_idx] < UNSURE_THRESHOLD or margin < 0.25
     cls = CLASSES[c_idx]
+    unsure = (probs[c_idx] < UNSURE_THRESHOLD or margin < 0.25
+              or (svm_cls != cls and probs[c_idx] < 0.98))
 
     small = img_224(image)
     plate, mask, ratio = analyze_portion(small)
