@@ -403,8 +403,8 @@ def nutrition_html(cls, grams, kcal, size, ratio, plate_found):
 
 def speech_text(cls, conf, unsure, svm_cls, grams, kcal, size):
     if unsure:
-        return (f"Emin değilim. En yakın tahminim {name(cls)}, ama güvenim yalnızca yüzde {conf:.0f}. "
-                "Daha net bir fotoğraf deneyin.")
+        return ("Bu yemeği tanıyamadım. Fotoğraf tanıdığım beş yemekten biri gibi görünmüyor. "
+                "Tabağın tamamının göründüğü, iyi ışıkta çekilmiş bir yemek fotoğrafı deneyin.")
     info = NUTRITION[cls]
     alt = re.sub(r"\(~(\d+) kcal\)", r", yaklaşık \1 kalori", info["alternative"])
     text = (f"Bu bir {name(cls)}. Yüzde {conf:.0f} güvenle tahmin ediyorum. "
@@ -443,33 +443,40 @@ def analyze(image, history):
 
     warn = ""
     if unsure:
-        warn = ("<div class='alert warn'>🤔 <b>Emin değilim.</b> Bu fotoğraf tanıdığım 5 yemekten biri olmayabilir "
-                f"ya da iki yemek arasında kararsız kaldım ({pretty(CLASSES[order[0]])} / "
-                f"{pretty(CLASSES[order[1]])}). Kalori hesabı için daha net bir fotoğraf deneyin.</div>")
+        warn = ("<div class='alert warn'>🤔 <b>Bu fotoğrafta tanıdığım bir yemek bulamadım.</b> "
+                "Tanıdığım yemekler: hamburger, pizza, makarna, mercimek çorbası ve salata. "
+                "Tabağın tamamının göründüğü, iyi ışıkta çekilmiş bir yemek fotoğrafı deneyin."
+                f"<br><span style='opacity:.75'>En yakın tahminler: {pretty(CLASSES[order[0]])} "
+                f"%{probs[order[0]] * 100:.0f} · {pretty(CLASSES[order[1]])} "
+                f"%{probs[order[1]] * 100:.0f}</span></div>")
     agree = ("<span class='pill ok'>✔ İki model aynı fikirde</span>" if cls == svm_cls
              else "<span class='pill warn'>⚠ Modeller farklı tahmin etti</span>")
     css, dot = HEALTH_STYLE[NUTRITION[cls]["health"]]
     chips = "" if unsure else (f"<div class='chips'><span class='chip'>🔥 {kcal:.0f} kcal</span>"
                                f"<span class='chip'>⚖️ {grams:.0f} g · {size.lower()}</span>"
                                f"<span class='chip {css}'>{dot} {NUTRITION[cls]['health']}</span></div>")
-    result = f"""
-    <div class='card result fade-up'>
-      <div class='result-top'>
-        {ring(conf, unsure)}
-        <div>
-          <div class='result-label'>{'En yakın tahmin' if unsure else 'Tanınan yemek'}</div>
-          <div class='result-name'>{pretty(cls)}</div>
-          {chips}
-        </div>
-      </div>
-      {warn}
+    versus = "" if unsure else f"""
       <div class='versus'>
         <div class='vs-card dl'><div class='vs-model'>🧠 Derin öğrenme · MobileNetV2</div>
           <div class='vs-pred'>{pretty(cls)}</div><div class='vs-meta'>%{conf:.1f} güven · {t_cnn:.0f} ms</div></div>
         <div class='vs-card svm'><div class='vs-model'>📐 Klasik yöntem · SVM</div>
           <div class='vs-pred'>{pretty(svm_cls)}</div><div class='vs-meta'>renk + HOG + LBP özellikleri</div></div>
       </div>
-      {agree}
+      {agree}"""
+    title_label = "Sonuç" if unsure else "Tanınan yemek"
+    title_name = "🤔 Yemek tanınamadı" if unsure else pretty(cls)
+    result = f"""
+    <div class='card result fade-up'>
+      <div class='result-top'>
+        {ring(conf, unsure)}
+        <div>
+          <div class='result-label'>{title_label}</div>
+          <div class='result-name'>{title_name}</div>
+          {chips}
+        </div>
+      </div>
+      {warn}
+      {versus}
     </div>"""
 
     nut = "" if unsure else nutrition_html(cls, grams, kcal, size, ratio, plate is not None)
@@ -480,8 +487,9 @@ def analyze(image, history):
     _, buf = cv2.imencode(".jpg", cv2.cvtColor(thumb, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 80])
     b64 = base64.b64encode(buf).decode()
     history = list(history or [])
-    if not history or history[0][0] != b64:                         # aynı fotoğraf iki kez eklenmesin
-        history = ([(b64, pretty(cls), "?" if unsure else f"{kcal:.0f} kcal")] + history)[:10]
+    if not history or history[0][0] != b64:
+        history = ([(b64, "🤔 Tanınamadı" if unsure else pretty(cls), "?" if unsure else f"{kcal:.0f} kcal")]
+                   + history)[:10]
     return (result, nut, overlay, (base_img, cam), prob_bars(probs, "Sınıf olasılıkları · MobileNetV2"),
             quality_html(checks, tips), speech, history, history_gallery(history))
 
