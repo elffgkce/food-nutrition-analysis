@@ -2,8 +2,6 @@
 
 Görüntü işleme ve derin öğrenme ile yemek fotoğraflarını tanıyan, tabağı referans alarak porsiyonu ölçen, kaloriyi tahmin eden ve sağlıklı alternatif öneren bir sistem.
 
-**Görüntü İşleme** dersi final projesi.
-
 ![Tanıma sonucu](screenshots/analiz_1.png)
 
 ## Özellikler
